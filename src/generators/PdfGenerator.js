@@ -216,11 +216,21 @@ class PdfGenerator {
           });
         }
 
-        // Paginacion "Pagina X de Y" en todas las hojas (lineBreak: false evita paginas en blanco)
+        // Paginacion "Pagina X de Y" en todas las hojas
+        // Se pone temporalmente margins.bottom = 0 para que PDFKit no dispare un addPage() extra
         const rango = doc.bufferedPageRange();
         for (let i = 0; i < rango.count; i += 1) {
           doc.switchToPage(rango.start + i);
-          const pieY = doc.page.height - 36;
+          const margenInferiorOriginal = doc.page.margins.bottom;
+          doc.page.margins.bottom = 0;
+
+          const pieY = doc.page.height - 34;
+          doc
+            .moveTo(doc.page.margins.left, pieY - 6)
+            .lineTo(doc.page.margins.left + anchoUtil, pieY - 6)
+            .strokeColor(COLOR_BORDE)
+            .stroke();
+
           doc
             .fillColor(COLOR_SECUNDARIO)
             .font('Helvetica')
@@ -235,6 +245,8 @@ class PdfGenerator {
                 lineBreak: false,
               }
             );
+
+          doc.page.margins.bottom = margenInferiorOriginal;
         }
 
         doc.end();
