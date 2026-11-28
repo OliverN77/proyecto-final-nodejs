@@ -1,0 +1,24 @@
+{
+  "name": "srv-reportes",
+  "version": "1.0.0",
+  "description": "Microservicio de generacion de reportes PDF de personal consumiendo srv-gestion via HTTP/HTTPS",
+  "main": "src/server.js",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=20.12.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "pdfkit": "^0.15.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9"
+  }
+}
