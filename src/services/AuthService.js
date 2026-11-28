@@ -10,7 +10,7 @@ const {
 } = require('../utils/cryptoCode');
 const jwtUtils = require('../utils/jwt');
 const authEventBus = require('../events/AuthEventBus');
-const CorreoStrategy = require('../strategies/CorreoStrategy');
+const AuthStrategyFactory = require('../strategies/AuthStrategyFactory');
 const AppError = require('../utils/AppError');
 
 class AuthService {
@@ -136,7 +136,7 @@ class AuthService {
   }
 
   async loginCorreo({ correo, password }) {
-    const estrategia = new CorreoStrategy();
+    const estrategia = AuthStrategyFactory.crear('correo');
     const cuenta = await estrategia.autenticar({ correo, password });
     const token = jwtUtils.firmar(cuenta);
 
