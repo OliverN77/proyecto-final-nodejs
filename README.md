@@ -64,13 +64,15 @@ flowchart LR
 
 ## 2. Microservicios, Ramas y URLs de Despliegue
 
+- **Repositorio GitHub**: https://github.com/OliverN77/proyecto-final-nodejs
+
 > **Importante**: Cada rama es huérfana e independiente (`main`, `srv-autenticacion`, `srv-gestion`, `srv-reportes`). No existen fusiones (`merge`) entre ramas.
 
 | Microservicio | Rama Git | Puerto Local | Esquema BD | Plataforma | URL Pública Desplegada |
 |---|---|---:|---|---|---|
-| **Autenticación** | `srv-autenticacion` | `3001` | `authentication` | Render | `https://srv-autenticacion-XXXX.onrender.com` *(actualizar al desplegar)* |
-| **Gestión de Personal** | `srv-gestion` | `3000` | `personal_management` | Render | `https://srv-gestion-XXXX.onrender.com` *(actualizar al desplegar)* |
-| **Reportes PDF** | `srv-reportes` | `3002` | *(ninguno)* | Render | `https://srv-reportes-XXXX.onrender.com` *(actualizar al desplegar)* |
+| **Autenticación** | `srv-autenticacion` | `3001` | `authentication` | Render | https://srv-autenticacion.onrender.com |
+| **Gestión de Personal** | `srv-gestion` | `3000` | `personal_management` | Render | https://srv-gestion.onrender.com |
+| **Reportes PDF** | `srv-reportes` | `3002` | *(ninguno)* | Render | https://srv-reportes.onrender.com |
 
 ---
 
@@ -161,14 +163,14 @@ Ningún archivo `.env` se sube al repositorio. Cada rama de servicio incluye su 
 ### 6.3 Google OAuth 2.0 (Google Cloud Console)
 1. En *APIs y servicios → Pantalla de consentimiento OAuth*, configurar tipo **Externo** (modo Prueba) y añadir los correos de prueba necesarios.
 2. En *Credenciales → Crear ID de cliente de OAuth 2.0 (Aplicación web)*, registrar exactamente en **URI de redireccionamiento autorizados**:
-   - Producción: `https://<tu-srv-autenticacion>.onrender.com/api/auth/google/callback`
+   - Producción: `https://srv-autenticacion.onrender.com/api/auth/google/callback`
    - Local: `http://localhost:3001/api/auth/google/callback`
 3. Copiar `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`.
 
 ### 6.4 Facebook OAuth 2.0 (Meta for Developers)
 1. Crear una app con el caso de uso **Inicio de sesión con Facebook** y añadir el producto **Facebook Login**.
 2. En *Facebook Login → Configuración → URI de redireccionamiento de OAuth válidos*, registrar:
-   - Producción: `https://<tu-srv-autenticacion>.onrender.com/api/auth/facebook/callback`
+   - Producción: `https://srv-autenticacion.onrender.com/api/auth/facebook/callback`
 3. En modo Desarrollo, agregar en *Roles de la app* las cuentas que realizarán las pruebas.
 4. Si una cuenta de Facebook fue creada solo con número telefónico y no entrega `email`, el backend rechaza limpiamente el ingreso con `400` (`"El proveedor no entregó un correo electrónico asociado a la cuenta"`) sin crear registros incompletos.
 
@@ -285,7 +287,7 @@ Crear **tres servicios independientes** tipo *Web Service* en Render conectados 
    - **Branch**: `srv-autenticacion`
    - **Build Command**: `npm install`
    - **Start Command**: `npm start`
-   - **Environment Variables**: cargar las variables de la sección 5 (`PUBLIC_BASE_URL` = URL HTTPS asignada por Render; `APP_REDIRECT_URL` = `https://<auth>.onrender.com/api/auth/oauth/resultado`).
+   - **Environment Variables**: cargar las variables de la sección 5 (`PUBLIC_BASE_URL` = URL HTTPS asignada por Render; `APP_REDIRECT_URL` = `https://srv-autenticacion.onrender.com/api/auth/oauth/resultado`).
 2. **`srv-gestion`**:
    - **Branch**: `srv-gestion`
    - **Build Command**: `npm install`
@@ -295,7 +297,7 @@ Crear **tres servicios independientes** tipo *Web Service* en Render conectados 
    - **Branch**: `srv-reportes`
    - **Build Command**: `npm install`
    - **Start Command**: `npm start`
-   - **Environment Variables**: `JWT_SECRET` idéntico, `GESTION_URL=https://<gestion>.onrender.com`, `GESTION_TIMEOUT_MS=65000`, `GESTION_RETRIES=1`.
+   - **Environment Variables**: `JWT_SECRET` idéntico, `GESTION_URL=https://srv-gestion.onrender.com`, `GESTION_TIMEOUT_MS=65000`, `GESTION_RETRIES=1`.
 
 > **Nota para la sustentación con React Native**: Antes de la prueba con la app móvil, abrir `GET /` en los tres servicios para despertarlos en Render, verificar que el proyecto de Supabase esté activo y actualizar `APP_REDIRECT_URL=miapp://auth` en `srv-autenticacion`.
 
@@ -315,5 +317,5 @@ main
 └── docs/
     ├── evidencias/
     │   └── README.md                                   ← Guía y lista de verificación de capturas sin secretos
-    └── reporte_ejemplo.pdf                             ← Ejemplo generado con pdfkit (actualizar desde nube)
+    └── reporte_ejemplo.pdf                             ← Generado por el sistema desplegado en Render
 ```
