@@ -2,8 +2,12 @@ const express = require('express');
 const cors = require('cors');
 const env = require('./config/env');
 const { getDb } = require('./config/db');
+const authRoutes = require('./routes/auth.routes');
+const { registrarListeners } = require('./events/listeners/verificacionCorreoListener');
 const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
+
+registrarListeners();
 
 const app = express();
 
@@ -30,6 +34,8 @@ app.get('/health', async (req, res, next) => {
     next(err);
   }
 });
+
+app.use('/api/auth', authRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
