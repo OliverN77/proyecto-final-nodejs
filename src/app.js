@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const env = require('./config/env');
+const reportesRoutes = require('./routes/reportes.routes');
 const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
 
@@ -19,6 +20,8 @@ app.use(express.json({ limit: '100kb' }));
 app.get('/', (req, res) => {
   res.json({ servicio: 'reportes', estado: 'activo' });
 });
+
+app.use('/api/reportes', reportesRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
