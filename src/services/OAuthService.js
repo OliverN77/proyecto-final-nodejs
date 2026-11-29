@@ -45,9 +45,9 @@ class OAuthService {
       throw new AppError(400, 'Faltan parámetros requeridos (code o state) en el retorno OAuth');
     }
 
-    // 2. Validacion atomica de state (existe, pertenece al proveedor, no usado y no vencido)
-    const stateValido = await oauthRepository.consumirStateAtomico({ state, proveedor });
-    if (!stateValido) {
+    // 2. Verificar disponibilidad del state antes de intercambiar el code con el proveedor
+    const stateDisponible = await oauthRepository.verificarStateDisponible({ state, proveedor });
+    if (!stateDisponible) {
       throw new AppError(400, 'Parámetro state inválido, vencido o ya utilizado');
     }
 
@@ -60,15 +60,21 @@ class OAuthService {
 
     // 4. Manejo explicito de cuentas sin correo (p. ej. cuentas de Facebook creadas por telefono)
     if (!perfil.correo) {
+      await oauthRepository.invalidarState(state);
       throw new AppError(400, 'El proveedor no entregó un correo electrónico asociado a la cuenta');
     }
 
     const correoNormalizado = validarCorreo(perfil.correo, 'correo');
     const nombreNormalizado = (perfil.nombre || correoNormalizado.split('@')[0]).slice(0, 100);
 
-    // 5. Resolucion / vinculacion de cuenta unica por correo en transaccion
+    // 5. Consumo atomico de state + resolucion / vinculacion de cuenta unica en transaccion
     const sql = getDb();
     const cuenta = await sql.begin(async (tx) => {
+      const consumido = await oauthRepository.consumirStateAtomico({ state, proveedor }, tx);
+      if (!consumido) {
+        throw new AppError(400, 'Parámetro state inválido, vencido o ya utilizado');
+      }
+
       const identidadExistente = await identidadRepository.buscarPorProveedor(
         proveedor,
         perfil.proveedorId,

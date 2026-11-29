@@ -2,6 +2,17 @@ const authService = require('../services/AuthService');
 const oauthService = require('../services/OAuthService');
 const env = require('../config/env');
 const AppError = require('../utils/AppError');
+const logger = require('../utils/logger');
+
+function esPeticionIgnorableOAuth(req) {
+  if (req.method !== 'GET') return { ignorar: true, status: 200 };
+  const ua = String(req.headers['user-agent'] || '');
+  const purpose = String(req.headers.purpose || req.headers['sec-purpose'] || '').toLowerCase();
+  if (/facebookexternalhit|Facebot/i.test(ua) || purpose.includes('prefetch')) {
+    return { ignorar: true, status: 204 };
+  }
+  return { ignorar: false };
+}
 
 function escapeHtml(texto) {
   return String(texto || '')
@@ -61,10 +72,14 @@ class AuthController {
   iniciarOAuth(proveedor) {
     return async (req, res, next) => {
       try {
+        const filtro = esPeticionIgnorableOAuth(req);
+        if (filtro.ignorar) {
+          return res.status(filtro.status).end();
+        }
         const url = await oauthService.iniciarFlujo(proveedor);
-        res.redirect(302, url);
+        return res.redirect(302, url);
       } catch (err) {
-        next(err);
+        return next(err);
       }
     };
   }
@@ -72,9 +87,17 @@ class AuthController {
   callbackOAuth(proveedor) {
     return async (req, res, next) => {
       try {
+        const filtro = esPeticionIgnorableOAuth(req);
+        if (filtro.ignorar) {
+          return res.status(filtro.status).end();
+        }
         const redirectUrl = await oauthService.procesarCallback(proveedor, req.query);
-        res.redirect(302, redirectUrl);
+        return res.redirect(302, redirectUrl);
       } catch (err) {
+        const ua = String(req.headers['user-agent'] || '').slice(0, 120);
+        logger.warn(
+          `Callback OAuth ${proveedor} rechazado (${err.status || 500}): ${err.message} [method=${req.method}, ua=${ua}]`
+        );
         // Si APP_REDIRECT_URL es un deep link movil (ej. miapp://auth) y el usuario cancelo,
         // redirigimos a la app movil con ?error=...; en flujos HTTP estandar respondemos JSON limpio.
         const esDeepLink =

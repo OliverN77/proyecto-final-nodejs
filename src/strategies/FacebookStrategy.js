@@ -26,6 +26,7 @@ class FacebookStrategy extends AuthStrategy {
       redirect_uri: this.redirectUri,
       response_type: 'code',
       scope: 'email,public_profile',
+      auth_type: 'rerequest',
       state,
     });
 
@@ -73,6 +74,9 @@ class FacebookStrategy extends AuthStrategy {
       }
 
       const rawPerfil = await perfilResp.json();
+      if (!rawPerfil || !rawPerfil.email) {
+        logger.warn('Facebook /me no incluyo email. Campos recibidos:', Object.keys(rawPerfil || {}));
+      }
       return FacebookProfileAdapter.adaptar(rawPerfil);
     } catch (err) {
       if (err instanceof AppError) throw err;

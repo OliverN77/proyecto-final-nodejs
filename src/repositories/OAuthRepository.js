@@ -10,8 +10,22 @@ class OAuthRepository {
     `;
   }
 
-  async consumirStateAtomico({ state, proveedor }) {
+  async verificarStateDisponible({ state, proveedor }) {
     const sql = getDb();
+    const filas = await sql`
+      SELECT state
+        FROM authentication.oauth_state
+       WHERE state = ${state}
+         AND proveedor = ${proveedor}
+         AND usado = FALSE
+         AND expira_en > NOW()
+       LIMIT 1
+    `;
+    return filas.length > 0;
+  }
+
+  async consumirStateAtomico({ state, proveedor }, tx = null) {
+    const sql = tx || getDb();
     const filas = await sql`
       UPDATE authentication.oauth_state
          SET usado = TRUE
