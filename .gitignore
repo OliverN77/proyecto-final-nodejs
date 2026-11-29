@@ -10,3 +10,7 @@ yarn-debug.log*
 yarn-error.log*
 .DS_Store
 Thumbs.db
+
+# Metadatos locales de la extension de Postman en el editor
+postman/.postman/
+postman/postman/
